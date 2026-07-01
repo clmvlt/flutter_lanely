@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lanely/core/config/flavor.dart';
 import 'package:lanely/core/network/api_error.dart';
+import 'package:lanely/core/providers.dart';
 import 'package:lanely/core/theme/app_colors.dart';
 import 'package:lanely/core/theme/app_spacing.dart';
 import 'package:lanely/core/widgets/app_button.dart';
 import 'package:lanely/features/auth/data/google_auth_service.dart';
 import 'package:lanely/features/auth/presentation/auth_controller.dart';
+import 'package:lanely/features/auth/presentation/screens/company_code_scanner_screen.dart';
 import 'package:lanely/l10n/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -110,11 +113,89 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _scanCompanyCode() async {
+    FocusScope.of(context).unfocus();
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const CompanyCodeScannerScreen()),
+    );
+    if (code == null || code.isEmpty) return;
+    _companyCodeController.text = code;
+    _clearFieldError('companyCode');
+  }
+
+  Future<void> _openEnvironmentPicker() async {
+    final l10n = AppLocalizations.of(context)!;
+    final current = ref.read(appConfigProvider).flavor;
+
+    final selected = await showModalBottomSheet<Flavor>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.environmentPickerTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.environmentPickerSubtitle,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: AppColors.n400),
+                    ),
+                  ],
+                ),
+              ),
+              for (final flavor in _selectableFlavors)
+                ListTile(
+                  title: Text(flavor.label),
+                  trailing: flavor == current
+                      ? const Icon(Icons.check, color: AppColors.primary)
+                      : null,
+                  onTap: () => Navigator.of(context).pop(flavor),
+                ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected == null || selected == current) return;
+
+    await ref.read(authTokenStoreProvider).clear();
+    await ref.read(environmentOverrideProvider.notifier).select(selected);
+
+    if (!mounted) return;
+    _showMessage(l10n.environmentSwitched(selected.label));
+  }
+
+  List<Flavor> get _selectableFlavors {
+    return const [Flavor.beta, Flavor.demo, Flavor.prod];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isLoading = ref.watch(
       authControllerProvider.select((state) => state.isAuthenticating),
+    );
+    final flavor = ref.watch(
+      appConfigProvider.select((config) => config.flavor),
     );
 
     return Scaffold(
@@ -131,6 +212,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   _LoginHeader(
                     title: l10n.loginTitle,
                     subtitle: l10n.loginSubtitle,
+                    flavor: flavor,
+                    onSecretTap: _openEnvironmentPicker,
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   TextField(
@@ -146,7 +229,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       prefixIcon: const Icon(Icons.apartment_outlined),
                       errorText: _fieldErrors['companyCode'],
                       suffixIcon: IconButton(
-                        onPressed: () {},
+                        onPressed: isLoading ? null : _scanCompanyCode,
                         icon: const Icon(Icons.qr_code_scanner),
                         tooltip: l10n.scanCompanyCodeTooltip,
                       ),
@@ -249,10 +332,17 @@ class _OrDivider extends StatelessWidget {
 }
 
 class _LoginHeader extends StatelessWidget {
-  const _LoginHeader({required this.title, required this.subtitle});
+  const _LoginHeader({
+    required this.title,
+    required this.subtitle,
+    required this.flavor,
+    required this.onSecretTap,
+  });
 
   final String title;
   final String subtitle;
+  final Flavor flavor;
+  final VoidCallback onSecretTap;
 
   @override
   Widget build(BuildContext context) {
@@ -263,20 +353,47 @@ class _LoginHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: colorScheme.primary,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            child: Icon(
-              Icons.local_shipping_outlined,
-              color: colorScheme.onPrimary,
-              size: 34,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: onSecretTap,
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Icon(
+                Icons.local_shipping_outlined,
+                color: colorScheme.onPrimary,
+                size: 34,
+              ),
             ),
           ),
         ),
+        if (!flavor.isProd) ...[
+          const SizedBox(height: AppSpacing.md),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.n100,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Text(
+                flavor.label.toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.n400,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                ),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         Text(
           title,

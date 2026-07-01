@@ -27,6 +27,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanCompanyCodeTooltip => 'Scan company code';
 
   @override
+  String get scanCompanyCodeTitle => 'Scan company code';
+
+  @override
+  String get scanCompanyCodeInstruction =>
+      'Point the camera at the company QR code';
+
+  @override
+  String get scanTorchTooltip => 'Toggle flash';
+
+  @override
   String get usernameLabel => 'Username';
 
   @override
@@ -70,6 +80,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get googleSignInFailed => 'Google sign in failed, please try again.';
+
+  @override
+  String get environmentPickerTitle => 'Environment';
+
+  @override
+  String get environmentPickerSubtitle => 'Choose the API environment';
+
+  @override
+  String environmentSwitched(String env) {
+    return 'Environment switched to $env';
+  }
 
   @override
   String get homeTitle => 'Home';

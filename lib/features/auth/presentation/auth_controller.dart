@@ -124,8 +124,10 @@ final authApiProvider = Provider<AuthApi>(
   (ref) => AuthApi(ref.watch(apiClientProvider)),
 );
 
-final googleAuthServiceProvider = Provider<GoogleAuthService>(
-  (ref) => GoogleAuthService(
-    serverClientId: ref.watch(appConfigProvider).googleWebClientId,
-  ),
-);
+final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
+  final config = ref.watch(appConfigProvider);
+  return GoogleAuthService(
+    serverClientId: config.googleWebClientId,
+    iosClientId: config.googleIosClientId,
+  );
+});

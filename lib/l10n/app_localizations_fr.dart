@@ -27,6 +27,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanCompanyCodeTooltip => 'Scanner le code société';
 
   @override
+  String get scanCompanyCodeTitle => 'Scanner le code société';
+
+  @override
+  String get scanCompanyCodeInstruction =>
+      'Dirigez la caméra vers le QR code de la société';
+
+  @override
+  String get scanTorchTooltip => 'Activer le flash';
+
+  @override
   String get usernameLabel => 'Nom d\'utilisateur';
 
   @override
@@ -71,6 +81,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get googleSignInFailed =>
       'Échec de la connexion Google, veuillez réessayer.';
+
+  @override
+  String get environmentPickerTitle => 'Environnement';
+
+  @override
+  String get environmentPickerSubtitle => 'Choisir l\'environnement de l\'API';
+
+  @override
+  String environmentSwitched(String env) {
+    return 'Environnement basculé sur $env';
+  }
 
   @override
   String get homeTitle => 'Accueil';

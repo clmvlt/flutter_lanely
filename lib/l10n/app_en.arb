@@ -15,6 +15,9 @@
   "companyCodeLabel": "Company code",
   "companyCodeHint": "Your company code",
   "scanCompanyCodeTooltip": "Scan company code",
+  "scanCompanyCodeTitle": "Scan company code",
+  "scanCompanyCodeInstruction": "Point the camera at the company QR code",
+  "scanTorchTooltip": "Toggle flash",
   "usernameLabel": "Username",
   "usernameHint": "Your username",
   "identifierLabel": "Username or email",
@@ -30,6 +33,16 @@
   "orDivider": "or",
   "signInWithGoogle": "Sign in with Google",
   "googleSignInFailed": "Google sign in failed, please try again.",
+  "environmentPickerTitle": "Environment",
+  "environmentPickerSubtitle": "Choose the API environment",
+  "environmentSwitched": "Environment switched to {env}",
+  "@environmentSwitched": {
+    "placeholders": {
+      "env": {
+        "type": "String"
+      }
+    }
+  },
   "homeTitle": "Home",
   "homeWelcome": "Signed in as {name}",
   "@homeWelcome": {

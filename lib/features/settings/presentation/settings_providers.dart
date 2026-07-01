@@ -1,13 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lanely/core/providers.dart';
 import 'package:lanely/features/settings/domain/language_mode.dart';
 import 'package:lanely/features/settings/domain/nav_app.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
-);
 
 final languageModeProvider =
     NotifierProvider<LanguageModeController, LanguageMode>(

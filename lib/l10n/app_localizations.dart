@@ -134,6 +134,24 @@ abstract class AppLocalizations {
   /// **'Scan company code'**
   String get scanCompanyCodeTooltip;
 
+  /// No description provided for @scanCompanyCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan company code'**
+  String get scanCompanyCodeTitle;
+
+  /// No description provided for @scanCompanyCodeInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the company QR code'**
+  String get scanCompanyCodeInstruction;
+
+  /// No description provided for @scanTorchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle flash'**
+  String get scanTorchTooltip;
+
   /// No description provided for @usernameLabel.
   ///
   /// In en, this message translates to:
@@ -223,6 +241,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google sign in failed, please try again.'**
   String get googleSignInFailed;
+
+  /// No description provided for @environmentPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get environmentPickerTitle;
+
+  /// No description provided for @environmentPickerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the API environment'**
+  String get environmentPickerSubtitle;
+
+  /// No description provided for @environmentSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment switched to {env}'**
+  String environmentSwitched(String env);
 
   /// No description provided for @homeTitle.
   ///

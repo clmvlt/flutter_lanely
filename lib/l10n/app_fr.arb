@@ -6,6 +6,9 @@
   "companyCodeLabel": "Code société",
   "companyCodeHint": "Votre code société",
   "scanCompanyCodeTooltip": "Scanner le code société",
+  "scanCompanyCodeTitle": "Scanner le code société",
+  "scanCompanyCodeInstruction": "Dirigez la caméra vers le QR code de la société",
+  "scanTorchTooltip": "Activer le flash",
   "usernameLabel": "Nom d'utilisateur",
   "usernameHint": "Votre nom d'utilisateur",
   "identifierLabel": "Nom d'utilisateur ou email",
@@ -21,6 +24,16 @@
   "orDivider": "ou",
   "signInWithGoogle": "Se connecter avec Google",
   "googleSignInFailed": "Échec de la connexion Google, veuillez réessayer.",
+  "environmentPickerTitle": "Environnement",
+  "environmentPickerSubtitle": "Choisir l'environnement de l'API",
+  "environmentSwitched": "Environnement basculé sur {env}",
+  "@environmentSwitched": {
+    "placeholders": {
+      "env": {
+        "type": "String"
+      }
+    }
+  },
   "homeTitle": "Accueil",
   "homeWelcome": "Connecté en tant que {name}",
   "logout": "Se déconnecter",
