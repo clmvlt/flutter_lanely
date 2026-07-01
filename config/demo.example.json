@@ -1,0 +1,7 @@
+{
+  "ENV_NAME": "demo",
+  "API_BASE_URL": "https://api.demo.lanely.fr",
+  "ORS_BASE_URL": "https://ors.stack.bzh",
+  "MAPBOX_PUBLIC_TOKEN": "",
+  "GOOGLE_WEB_CLIENT_ID": "703495171118-2spba0697mlqdaba74qvt83gfr63f56k.apps.googleusercontent.com"
+}
