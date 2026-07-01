@@ -55,5 +55,16 @@
 		<string>comgooglemaps</string>
 		<string>waze</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.703495171118-98qlt6573hhbdssusqr4gh8pbidtn56d</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
