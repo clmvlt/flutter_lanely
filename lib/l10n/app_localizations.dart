@@ -1226,11 +1226,23 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageTitle;
 
+  /// No description provided for @languageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the app display language'**
+  String get languageSubtitle;
+
   /// No description provided for @languageSystem.
   ///
   /// In en, this message translates to:
   /// **'System default'**
   String get languageSystem;
+
+  /// No description provided for @languageSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your device settings'**
+  String get languageSystemHint;
 
   /// No description provided for @languageEnglish.
   ///
@@ -1238,11 +1250,23 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
+  /// No description provided for @languageEnglishNative.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglishNative;
+
   /// No description provided for @languageFrench.
   ///
   /// In en, this message translates to:
   /// **'French'**
   String get languageFrench;
+
+  /// No description provided for @languageFrenchNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get languageFrenchNative;
 
   /// No description provided for @settingsNavApp.
   ///

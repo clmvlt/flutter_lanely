@@ -586,13 +586,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTitle => 'Language';
 
   @override
+  String get languageSubtitle => 'Choose the app display language';
+
+  @override
   String get languageSystem => 'System default';
+
+  @override
+  String get languageSystemHint => 'Follow your device settings';
 
   @override
   String get languageEnglish => 'English';
 
   @override
+  String get languageEnglishNative => 'English';
+
+  @override
   String get languageFrench => 'French';
+
+  @override
+  String get languageFrenchNative => 'Français';
 
   @override
   String get settingsNavApp => 'Navigation app';
