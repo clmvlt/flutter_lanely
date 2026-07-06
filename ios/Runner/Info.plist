@@ -47,6 +47,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Lanely needs the camera to capture proof of delivery photos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lanely records your location to tag delivery events and reported issues.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Lanely needs photo access to attach proof of delivery images.</string>
 	<key>LSApplicationQueriesSchemes</key>
