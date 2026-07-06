@@ -1097,14 +1097,20 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryParcelsLoading.
   ///
   /// In en, this message translates to:
-  /// **'Mark the parcels to load'**
+  /// **'Mark each parcel as loaded or not'**
   String get deliveryParcelsLoading;
 
   /// No description provided for @deliveryParcelsDelivery.
   ///
   /// In en, this message translates to:
-  /// **'Mark the parcels to deliver'**
+  /// **'Mark each parcel as delivered or not'**
   String get deliveryParcelsDelivery;
+
+  /// No description provided for @deliveryParcelsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} confirmed'**
+  String deliveryParcelsProgress(int done, int total);
 
   /// No description provided for @deliveryPhotoInstruction.
   ///

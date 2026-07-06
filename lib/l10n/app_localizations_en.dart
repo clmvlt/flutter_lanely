@@ -516,10 +516,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryProcessDone => 'Process completed.';
 
   @override
-  String get deliveryParcelsLoading => 'Mark the parcels to load';
+  String get deliveryParcelsLoading => 'Mark each parcel as loaded or not';
 
   @override
-  String get deliveryParcelsDelivery => 'Mark the parcels to deliver';
+  String get deliveryParcelsDelivery => 'Mark each parcel as delivered or not';
+
+  @override
+  String deliveryParcelsProgress(int done, int total) {
+    return '$done of $total confirmed';
+  }
 
   @override
   String get deliveryPhotoInstruction => 'Add a photo (optional)';

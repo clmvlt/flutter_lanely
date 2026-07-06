@@ -190,8 +190,15 @@
   "deliveryNext": "Suivant",
   "deliveryValidate": "Valider",
   "deliveryProcessDone": "Process terminé.",
-  "deliveryParcelsLoading": "Renseignez les colis à charger",
-  "deliveryParcelsDelivery": "Renseignez les colis à livrer",
+  "deliveryParcelsLoading": "Indiquez pour chaque colis s'il est chargé ou non",
+  "deliveryParcelsDelivery": "Indiquez pour chaque colis s'il est livré ou non",
+  "deliveryParcelsProgress": "{done} sur {total} confirmés",
+  "@deliveryParcelsProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
   "deliveryPhotoInstruction": "Ajoutez une photo (facultatif)",
   "deliveryAddPhoto": "Ajouter une photo",
   "deliveryRetakePhoto": "Changer la photo",

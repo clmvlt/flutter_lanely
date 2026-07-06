@@ -517,10 +517,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryProcessDone => 'Process terminé.';
 
   @override
-  String get deliveryParcelsLoading => 'Renseignez les colis à charger';
+  String get deliveryParcelsLoading =>
+      'Indiquez pour chaque colis s\'il est chargé ou non';
 
   @override
-  String get deliveryParcelsDelivery => 'Renseignez les colis à livrer';
+  String get deliveryParcelsDelivery =>
+      'Indiquez pour chaque colis s\'il est livré ou non';
+
+  @override
+  String deliveryParcelsProgress(int done, int total) {
+    return '$done sur $total confirmés';
+  }
 
   @override
   String get deliveryPhotoInstruction => 'Ajoutez une photo (facultatif)';

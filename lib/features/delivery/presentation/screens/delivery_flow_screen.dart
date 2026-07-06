@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lanely/app/router.dart';
 import 'package:lanely/core/network/api_error.dart';
 import 'package:lanely/core/theme/app_colors.dart';
 import 'package:lanely/core/theme/app_spacing.dart';
@@ -37,10 +38,9 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
   static const int _stepCount = 4;
 
   int _step = 0;
-  final Set<String> _failedParcelIds = {};
+  final Map<String, bool> _parcelLoaded = {};
   XFile? _photo;
   final _signerNameController = TextEditingController();
-  final _placeController = TextEditingController();
   late final SignatureController _signatureController;
   late final DateTime _signedAtPreview;
   bool _submitting = false;
@@ -67,11 +67,13 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
     _signatureController.removeListener(_onSignatureChanged);
     _signatureController.dispose();
     _signerNameController.dispose();
-    _placeController.dispose();
     super.dispose();
   }
 
-  bool get _canProceed {
+  bool _canProceed(Waybill waybill) {
+    if (_step == 0) {
+      return waybill.goodsLines.every((p) => _parcelLoaded.containsKey(p.id));
+    }
     if (_step == 2) {
       return _signatureController.isNotEmpty &&
           _signerNameController.text.trim().isNotEmpty;
@@ -129,7 +131,7 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
     final api = ref.read(waybillsApiProvider);
     try {
       for (final parcel in waybill.goodsLines) {
-        final target = _failedParcelIds.contains(parcel.id)
+        final target = _parcelLoaded[parcel.id] == false
             ? ParcelStatus.failed
             : widget.phase.targetParcelStatus;
         if (parcel.status != target) {
@@ -150,9 +152,6 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
         waybill.id,
         role: widget.phase.signatureRole,
         signerName: _signerNameController.text.trim(),
-        place: _placeController.text.trim().isEmpty
-            ? null
-            : _placeController.text.trim(),
         method: SignatureMethod.drawn,
       );
 
@@ -167,7 +166,7 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.deliveryProcessDone)));
-      context.pop();
+      context.go(AppRoutes.waybills);
     } on ApiError catch (error) {
       if (!mounted) return;
       setState(() => _submitting = false);
@@ -219,7 +218,7 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
           step: _step,
           lastStep: _stepCount - 1,
           submitting: _submitting,
-          canProceed: _canProceed,
+          canProceed: _canProceed(waybill),
           onBack: _goBack,
           onNext: _goNext,
           onValidate: () => _submit(waybill),
@@ -238,10 +237,8 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
         return _ParcelsStep(
           phase: widget.phase,
           parcels: waybill.goodsLines,
-          failedParcelIds: _failedParcelIds,
-          onToggleFailed: (id, failed) => setState(() {
-            failed ? _failedParcelIds.add(id) : _failedParcelIds.remove(id);
-          }),
+          decisions: _parcelLoaded,
+          onDecide: (id, loaded) => setState(() => _parcelLoaded[id] = loaded),
         );
       case 1:
         return _PhotoStep(
@@ -254,14 +251,13 @@ class _DeliveryFlowScreenState extends ConsumerState<DeliveryFlowScreen> {
           phase: widget.phase,
           signedAt: _signedAtPreview,
           signerNameController: _signerNameController,
-          placeController: _placeController,
           signatureController: _signatureController,
         );
       default:
         return _ReviewStep(
           phase: widget.phase,
           parcels: waybill.goodsLines,
-          failedParcelIds: _failedParcelIds,
+          decisions: _parcelLoaded,
           hasPhoto: _photo != null,
           signerName: _signerNameController.text.trim(),
         );
@@ -441,18 +437,19 @@ class _ParcelsStep extends StatelessWidget {
   const _ParcelsStep({
     required this.phase,
     required this.parcels,
-    required this.failedParcelIds,
-    required this.onToggleFailed,
+    required this.decisions,
+    required this.onDecide,
   });
 
   final DeliveryPhase phase;
   final List<GoodsLine> parcels;
-  final Set<String> failedParcelIds;
-  final void Function(String id, bool failed) onToggleFailed;
+  final Map<String, bool> decisions;
+  final void Function(String id, bool loaded) onDecide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final instruction = phase == DeliveryPhase.loading
         ? l10n.deliveryParcelsLoading
         : l10n.deliveryParcelsDelivery;
@@ -461,12 +458,16 @@ class _ParcelsStep extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          Text(instruction, style: Theme.of(context).textTheme.titleSmall),
+          Text(instruction, style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.md),
           Text(l10n.waybillNoGoods),
         ],
       );
     }
+
+    final decidedCount = parcels
+        .where((p) => decisions.containsKey(p.id))
+        .length;
 
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -475,9 +476,18 @@ class _ParcelsStep extends StatelessWidget {
         if (index == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Text(
-              instruction,
-              style: Theme.of(context).textTheme.titleSmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(instruction, style: theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.deliveryParcelsProgress(decidedCount, parcels.length),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.n400,
+                  ),
+                ),
+              ],
             ),
           );
         }
@@ -485,8 +495,8 @@ class _ParcelsStep extends StatelessWidget {
         return _ParcelSelectTile(
           phase: phase,
           parcel: parcel,
-          failed: failedParcelIds.contains(parcel.id),
-          onChanged: (failed) => onToggleFailed(parcel.id, failed),
+          loaded: decisions[parcel.id],
+          onChanged: (loaded) => onDecide(parcel.id, loaded),
         );
       },
     );
@@ -497,22 +507,35 @@ class _ParcelSelectTile extends StatelessWidget {
   const _ParcelSelectTile({
     required this.phase,
     required this.parcel,
-    required this.failed,
+    required this.loaded,
     required this.onChanged,
   });
 
   final DeliveryPhase phase;
   final GoodsLine parcel;
-  final bool failed;
-  final void Function(bool failed) onChanged;
+  final bool? loaded;
+  final void Function(bool loaded) onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final okLabel = parcelStatusLabel(l10n, phase.targetParcelStatus);
+    final undecided = loaded == null;
 
-    return Card(
+    final borderColor = switch (loaded) {
+      true => AppColors.success,
+      false => AppColors.destructive,
+      null => theme.colorScheme.outlineVariant,
+    };
+
+    return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: borderColor, width: undecided ? 1 : 2),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -520,7 +543,7 @@ class _ParcelSelectTile extends StatelessWidget {
           children: [
             Text(
               parcel.description ?? '#${parcel.position + 1}',
-              style: Theme.of(context).textTheme.titleSmall,
+              style: theme.textTheme.titleSmall,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -529,26 +552,86 @@ class _ParcelSelectTile extends StatelessWidget {
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
                   '${parcel.numberOfPackages} x ${parcel.packagingType ?? ''}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
             const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
+            Row(
               children: [
-                ChoiceChip(
-                  label: Text(okLabel),
-                  selected: !failed,
-                  onSelected: (_) => onChanged(false),
+                Expanded(
+                  child: _DecisionButton(
+                    label: okLabel,
+                    icon: Icons.check_circle_outline,
+                    color: AppColors.success,
+                    selected: loaded == true,
+                    onTap: () => onChanged(true),
+                  ),
                 ),
-                ChoiceChip(
-                  label: Text(l10n.statusFailed),
-                  selected: failed,
-                  onSelected: (_) => onChanged(true),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _DecisionButton(
+                    label: l10n.statusFailed,
+                    icon: Icons.cancel_outlined,
+                    color: AppColors.destructive,
+                    selected: loaded == false,
+                    onTap: () => onChanged(false),
+                  ),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DecisionButton extends StatelessWidget {
+  const _DecisionButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = selected ? AppColors.white : color;
+
+    return Material(
+      color: selected ? color : color.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: foreground),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -637,14 +720,12 @@ class _SignatureStep extends StatelessWidget {
     required this.phase,
     required this.signedAt,
     required this.signerNameController,
-    required this.placeController,
     required this.signatureController,
   });
 
   final DeliveryPhase phase;
   final DateTime signedAt;
   final TextEditingController signerNameController;
-  final TextEditingController placeController;
   final SignatureController signatureController;
 
   @override
@@ -668,13 +749,8 @@ class _SignatureStep extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         TextField(
           controller: signerNameController,
-          textInputAction: TextInputAction.next,
+          textInputAction: TextInputAction.done,
           decoration: InputDecoration(labelText: l10n.signatureSignerName),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: placeController,
-          decoration: InputDecoration(labelText: l10n.signaturePlace),
         ),
         const SizedBox(height: AppSpacing.md),
         SignaturePad(controller: signatureController),
@@ -687,24 +763,22 @@ class _ReviewStep extends StatelessWidget {
   const _ReviewStep({
     required this.phase,
     required this.parcels,
-    required this.failedParcelIds,
+    required this.decisions,
     required this.hasPhoto,
     required this.signerName,
   });
 
   final DeliveryPhase phase;
   final List<GoodsLine> parcels;
-  final Set<String> failedParcelIds;
+  final Map<String, bool> decisions;
   final bool hasPhoto;
   final String signerName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final okCount = parcels
-        .where((p) => !failedParcelIds.contains(p.id))
-        .length;
-    final failedCount = failedParcelIds.length;
+    final okCount = parcels.where((p) => decisions[p.id] == true).length;
+    final failedCount = parcels.where((p) => decisions[p.id] == false).length;
     final targetLabel = waybillStatusLabel(l10n, phase.targetWaybillStatus);
 
     return ListView(

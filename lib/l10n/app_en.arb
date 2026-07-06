@@ -206,8 +206,15 @@
   "deliveryNext": "Next",
   "deliveryValidate": "Validate",
   "deliveryProcessDone": "Process completed.",
-  "deliveryParcelsLoading": "Mark the parcels to load",
-  "deliveryParcelsDelivery": "Mark the parcels to deliver",
+  "deliveryParcelsLoading": "Mark each parcel as loaded or not",
+  "deliveryParcelsDelivery": "Mark each parcel as delivered or not",
+  "deliveryParcelsProgress": "{done} of {total} confirmed",
+  "@deliveryParcelsProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
   "deliveryPhotoInstruction": "Add a photo (optional)",
   "deliveryAddPhoto": "Add a photo",
   "deliveryRetakePhoto": "Change photo",
