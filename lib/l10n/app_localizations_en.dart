@@ -456,6 +456,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signatureClear => 'Clear';
 
   @override
+  String get signatureFullscreen => 'Full screen';
+
+  @override
+  String get signatureDone => 'Done';
+
+  @override
   String get roleShipper => 'Shipper';
 
   @override

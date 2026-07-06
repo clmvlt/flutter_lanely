@@ -974,6 +974,18 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get signatureClear;
 
+  /// No description provided for @signatureFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get signatureFullscreen;
+
+  /// No description provided for @signatureDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get signatureDone;
+
   /// No description provided for @roleShipper.
   ///
   /// In en, this message translates to:

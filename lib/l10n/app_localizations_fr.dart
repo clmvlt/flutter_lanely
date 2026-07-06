@@ -457,6 +457,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatureClear => 'Effacer';
 
   @override
+  String get signatureFullscreen => 'Plein écran';
+
+  @override
+  String get signatureDone => 'Terminé';
+
+  @override
   String get roleShipper => 'Expéditeur';
 
   @override

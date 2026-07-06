@@ -184,6 +184,8 @@
   "signatureMethod": "Method",
   "signatureSaved": "Signature saved.",
   "signatureClear": "Clear",
+  "signatureFullscreen": "Full screen",
+  "signatureDone": "Done",
   "roleShipper": "Shipper",
   "roleConsignee": "Consignee",
   "methodDrawn": "Drawn",

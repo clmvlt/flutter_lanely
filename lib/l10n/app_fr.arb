@@ -168,6 +168,8 @@
   "signatureMethod": "Méthode",
   "signatureSaved": "Signature enregistrée.",
   "signatureClear": "Effacer",
+  "signatureFullscreen": "Plein écran",
+  "signatureDone": "Terminé",
   "roleShipper": "Expéditeur",
   "roleConsignee": "Destinataire",
   "methodDrawn": "Dessinée",
