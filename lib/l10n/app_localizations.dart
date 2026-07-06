@@ -644,6 +644,60 @@ abstract class AppLocalizations {
   /// **'No goods lines.'**
   String get waybillNoGoods;
 
+  /// No description provided for @goodsItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {position}'**
+  String goodsItemTitle(int position);
+
+  /// No description provided for @goodsPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get goodsPackaging;
+
+  /// No description provided for @goodsPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages'**
+  String get goodsPackages;
+
+  /// No description provided for @goodsMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks and numbers'**
+  String get goodsMarks;
+
+  /// No description provided for @goodsWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get goodsWeight;
+
+  /// No description provided for @goodsVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get goodsVolume;
+
+  /// No description provided for @goodsDimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get goodsDimensions;
+
+  /// No description provided for @goodsDangerous.
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous goods'**
+  String get goodsDangerous;
+
+  /// No description provided for @goodsUnNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'UN number'**
+  String get goodsUnNumber;
+
   /// No description provided for @waybillSignatures.
   ///
   /// In en, this message translates to:
@@ -727,6 +781,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status updated.'**
   String get statusUpdated;
+
+  /// No description provided for @reportFailedDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed delivery'**
+  String get reportFailedDelivery;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get reportTitle;
+
+  /// No description provided for @reportWaybillIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this delivery as failed and describe the issue.'**
+  String get reportWaybillIntro;
+
+  /// No description provided for @reportQuickReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick reasons'**
+  String get reportQuickReasons;
+
+  /// No description provided for @reportReasonRecipientAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient absent'**
+  String get reportReasonRecipientAbsent;
+
+  /// No description provided for @reportReasonWrongAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address'**
+  String get reportReasonWrongAddress;
+
+  /// No description provided for @reportReasonRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel refused'**
+  String get reportReasonRefused;
+
+  /// No description provided for @reportReasonDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel damaged'**
+  String get reportReasonDamaged;
+
+  /// No description provided for @reportReasonNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access impossible'**
+  String get reportReasonNoAccess;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details (optional)'**
+  String get reportNoteLabel;
+
+  /// No description provided for @reportLocationCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your location...'**
+  String get reportLocationCapturing;
+
+  /// No description provided for @reportLocationCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Location attached'**
+  String get reportLocationCaptured;
+
+  /// No description provided for @reportLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable'**
+  String get reportLocationUnavailable;
+
+  /// No description provided for @reportLocationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get reportLocationRetry;
+
+  /// No description provided for @reportAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get reportAddPhoto;
+
+  /// No description provided for @reportChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get reportChangePhoto;
+
+  /// No description provided for @reportRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get reportRemovePhoto;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Report failure'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reported.'**
+  String get reportSuccess;
+
+  /// No description provided for @reportParcelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a parcel issue'**
+  String get reportParcelTitle;
+
+  /// No description provided for @reportParcelIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this parcel as failed and describe the issue.'**
+  String get reportParcelIntro;
+
+  /// No description provided for @reportParcelSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as failed'**
+  String get reportParcelSubmit;
+
+  /// No description provided for @reportParcelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get reportParcelAction;
 
   /// No description provided for @signatureTitle.
   ///

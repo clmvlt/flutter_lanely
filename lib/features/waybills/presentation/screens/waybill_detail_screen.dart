@@ -14,6 +14,7 @@ import 'package:lanely/core/widgets/app_error_view.dart';
 import 'package:lanely/core/widgets/status_badge.dart';
 import 'package:lanely/core/widgets/status_icon_circle.dart';
 import 'package:lanely/features/delivery/domain/delivery_phase.dart';
+import 'package:lanely/features/delivery/presentation/widgets/report_parcel_sheet.dart';
 import 'package:lanely/features/settings/domain/nav_app.dart';
 import 'package:lanely/features/settings/presentation/settings_providers.dart';
 import 'package:lanely/features/settings/presentation/widgets/nav_app_logo.dart';
@@ -77,57 +78,125 @@ class _WaybillContent extends ConsumerWidget {
     final config = ref.watch(appConfigProvider);
     final navApp = ref.watch(navAppProvider);
 
-    return Column(
-      children: [
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async =>
-                ref.invalidate(waybillDetailProvider(waybillId)),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+    final tabs = <_WaybillTab>[
+      _WaybillTab(
+        label: l10n.waybillShipper,
+        icon: Icons.file_upload_outlined,
+        content: _StopCard(
+          title: l10n.orderPickupTitle,
+          icon: Icons.file_upload_outlined,
+          color: AppColors.info,
+          party: waybill.shipper,
+          place: waybill.placeOfTakingOver,
+          navApp: navApp,
+        ),
+      ),
+      _WaybillTab(
+        label: l10n.waybillConsignee,
+        icon: Icons.file_download_outlined,
+        content: _StopCard(
+          title: l10n.orderDeliveryTitle,
+          icon: Icons.file_download_outlined,
+          color: AppColors.success,
+          party: waybill.consignee,
+          place: waybill.placeOfDelivery,
+          navApp: navApp,
+        ),
+      ),
+      _WaybillTab(
+        label: l10n.waybillGoods,
+        icon: Icons.inventory_2_outlined,
+        content: _GoodsCard(
+          waybillId: waybillId,
+          waybillDone: orderGroupOf(waybill.status) == OrderGroup.done,
+          goodsLines: waybill.goodsLines,
+        ),
+      ),
+      _WaybillTab(
+        label: l10n.orderDetailsSection,
+        icon: Icons.info_outline,
+        content: Column(
+          children: [
+            _DetailsCard(waybill: waybill),
+            if (waybill.proofOfDeliveryImageUrl != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              _ProofCard(
+                url: config.resolveImageUrl(waybill.proofOfDeliveryImageUrl!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
+
+    return DefaultTabController(
+      length: tabs.length,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              0,
+            ),
+            child: _HeaderCard(waybill: waybill),
+          ),
+          TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            tabs: [
+              for (final tab in tabs)
+                Tab(
+                  icon: Icon(tab.icon, size: 20),
+                  child: Text(
+                    tab.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
               children: [
-                _HeaderCard(waybill: waybill),
-                const SizedBox(height: AppSpacing.md),
-                _StopCard(
-                  title: l10n.orderPickupTitle,
-                  icon: Icons.file_upload_outlined,
-                  color: AppColors.info,
-                  party: waybill.shipper,
-                  place: waybill.placeOfTakingOver,
-                  navApp: navApp,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _StopCard(
-                  title: l10n.orderDeliveryTitle,
-                  icon: Icons.file_download_outlined,
-                  color: AppColors.success,
-                  party: waybill.consignee,
-                  place: waybill.placeOfDelivery,
-                  navApp: navApp,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _DetailsCard(waybill: waybill),
-                if (waybill.proofOfDeliveryImageUrl != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  _ProofCard(
-                    url: config.resolveImageUrl(
-                      waybill.proofOfDeliveryImageUrl!,
+                for (final tab in tabs)
+                  RefreshIndicator(
+                    onRefresh: () async =>
+                        ref.invalidate(waybillDetailProvider(waybillId)),
+                    child: ListView(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      children: [tab.content],
                     ),
                   ),
-                ],
               ],
             ),
           ),
-        ),
-        if (orderGroupOf(waybill.status) != OrderGroup.done)
-          _DetailActionBar(
-            status: waybill.status,
-            onStartPickup: () => _startPhase(context, DeliveryPhase.loading),
-            onStartDelivery: () => _startPhase(context, DeliveryPhase.delivery),
-          ),
-      ],
+          if (orderGroupOf(waybill.status) != OrderGroup.done)
+            _DetailActionBar(
+              status: waybill.status,
+              onStartPickup: () => _startPhase(context, DeliveryPhase.loading),
+              onStartDelivery: () =>
+                  _startPhase(context, DeliveryPhase.delivery),
+              onReport: () => context.push('/waybills/$waybillId/report'),
+            ),
+        ],
+      ),
     );
   }
+}
+
+class _WaybillTab {
+  const _WaybillTab({
+    required this.label,
+    required this.icon,
+    required this.content,
+  });
+
+  final String label;
+  final IconData icon;
+  final Widget content;
 }
 
 class _HeaderCard extends StatelessWidget {
@@ -423,6 +492,178 @@ class _DetailRow {
   final String value;
 }
 
+class _GoodsCard extends StatelessWidget {
+  const _GoodsCard({
+    required this.waybillId,
+    required this.waybillDone,
+    required this.goodsLines,
+  });
+
+  final String waybillId;
+  final bool waybillDone;
+  final List<GoodsLine> goodsLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    if (goodsLines.isEmpty) {
+      return AppCard(
+        child: Text(
+          l10n.waybillNoGoods,
+          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.n400),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < goodsLines.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.md),
+          _GoodsLineCard(
+            waybillId: waybillId,
+            waybillDone: waybillDone,
+            line: goodsLines[i],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _GoodsLineCard extends StatelessWidget {
+  const _GoodsLineCard({
+    required this.waybillId,
+    required this.waybillDone,
+    required this.line,
+  });
+
+  final String waybillId;
+  final bool waybillDone;
+  final GoodsLine line;
+
+  bool get _canReport =>
+      !waybillDone &&
+      line.status != ParcelStatus.delivered &&
+      line.status != ParcelStatus.failed &&
+      line.status != ParcelStatus.cancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final title = line.description?.isNotEmpty == true
+        ? line.description!
+        : l10n.goodsItemTitle(line.position);
+
+    final dimensions = [line.lengthCm, line.widthCm, line.heightCm];
+    final hasDimensions = dimensions.any((e) => e != null);
+
+    final rows = <_DetailRow>[
+      if (line.packagingType != null && line.packagingType!.isNotEmpty)
+        _DetailRow(l10n.goodsPackaging, line.packagingType!),
+      if (line.numberOfPackages != null)
+        _DetailRow(l10n.goodsPackages, '${line.numberOfPackages}'),
+      if (line.marksAndNumbers != null && line.marksAndNumbers!.isNotEmpty)
+        _DetailRow(l10n.goodsMarks, line.marksAndNumbers!),
+      if (line.grossWeightKg != null)
+        _DetailRow(l10n.goodsWeight, '${_num(line.grossWeightKg!)} kg'),
+      if (line.volumeM3 != null)
+        _DetailRow(l10n.goodsVolume, '${_num(line.volumeM3!)} m3'),
+      if (hasDimensions)
+        _DetailRow(
+          l10n.goodsDimensions,
+          '${dimensions.map((e) => e == null ? '-' : _num(e)).join(' x ')} cm',
+        ),
+      if (line.unNumber != null && line.unNumber!.isNotEmpty)
+        _DetailRow(l10n.goodsUnNumber, line.unNumber!),
+    ];
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              StatusBadge(
+                label: parcelStatusLabel(l10n, line.status),
+                colors: parcelStatusColors(line.status),
+              ),
+            ],
+          ),
+          if (line.dangerousGoods) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppBadge(
+              label: line.unNumber != null && line.unNumber!.isNotEmpty
+                  ? '${l10n.goodsDangerous} - ${line.unNumber}'
+                  : l10n.goodsDangerous,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    child: Text(
+                      row.label,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.n400,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(row.value, style: theme.textTheme.bodySmall),
+                  ),
+                ],
+              ),
+            ),
+          if (_canReport) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => showReportParcelSheet(
+                  context,
+                  waybillId: waybillId,
+                  parcelId: line.id,
+                  parcelLabel: title,
+                ),
+                icon: const Icon(
+                  Icons.report_gmailerrorred_outlined,
+                  size: 18,
+                  color: AppColors.destructive,
+                ),
+                label: Text(
+                  l10n.reportParcelAction,
+                  style: const TextStyle(color: AppColors.destructive),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _num(double value) =>
+    value == value.roundToDouble() ? '${value.toInt()}' : '$value';
+
 String _scopeLabel(AppLocalizations l10n, WaybillScope scope) =>
     switch (scope) {
       WaybillScope.national => l10n.scopeNational,
@@ -471,11 +712,13 @@ class _DetailActionBar extends StatelessWidget {
     required this.status,
     required this.onStartPickup,
     required this.onStartDelivery,
+    required this.onReport,
   });
 
   final WaybillStatus status;
   final VoidCallback onStartPickup;
   final VoidCallback onStartDelivery;
+  final VoidCallback onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +726,7 @@ class _DetailActionBar extends StatelessWidget {
     final theme = Theme.of(context);
     final group = orderGroupOf(status);
 
-    final Widget actions = switch (group) {
+    final Widget? primary = switch (group) {
       OrderGroup.toPickup => AppButton(
         label: l10n.orderStartPickup,
         icon: Icons.file_upload_outlined,
@@ -494,7 +737,7 @@ class _DetailActionBar extends StatelessWidget {
         icon: Icons.file_download_outlined,
         onPressed: onStartDelivery,
       ),
-      OrderGroup.done => const SizedBox.shrink(),
+      OrderGroup.done => null,
     };
 
     return Container(
@@ -512,7 +755,26 @@ class _DetailActionBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: actions,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (primary != null) ...[
+                primary,
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              TextButton.icon(
+                onPressed: onReport,
+                icon: const Icon(
+                  Icons.report_gmailerrorred_outlined,
+                  color: AppColors.destructive,
+                ),
+                label: Text(
+                  l10n.reportFailedDelivery,
+                  style: const TextStyle(color: AppColors.destructive),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

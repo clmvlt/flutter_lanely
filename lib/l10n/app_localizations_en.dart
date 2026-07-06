@@ -287,6 +287,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waybillNoGoods => 'No goods lines.';
 
   @override
+  String goodsItemTitle(int position) {
+    return 'Item $position';
+  }
+
+  @override
+  String get goodsPackaging => 'Packaging';
+
+  @override
+  String get goodsPackages => 'Packages';
+
+  @override
+  String get goodsMarks => 'Marks and numbers';
+
+  @override
+  String get goodsWeight => 'Weight';
+
+  @override
+  String get goodsVolume => 'Volume';
+
+  @override
+  String get goodsDimensions => 'Dimensions';
+
+  @override
+  String get goodsDangerous => 'Dangerous goods';
+
+  @override
+  String get goodsUnNumber => 'UN number';
+
+  @override
   String get waybillSignatures => 'Signatures';
 
   @override
@@ -327,6 +356,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusUpdated => 'Status updated.';
+
+  @override
+  String get reportFailedDelivery => 'Failed delivery';
+
+  @override
+  String get reportTitle => 'Report an issue';
+
+  @override
+  String get reportWaybillIntro =>
+      'Mark this delivery as failed and describe the issue.';
+
+  @override
+  String get reportQuickReasons => 'Quick reasons';
+
+  @override
+  String get reportReasonRecipientAbsent => 'Recipient absent';
+
+  @override
+  String get reportReasonWrongAddress => 'Wrong address';
+
+  @override
+  String get reportReasonRefused => 'Parcel refused';
+
+  @override
+  String get reportReasonDamaged => 'Parcel damaged';
+
+  @override
+  String get reportReasonNoAccess => 'Access impossible';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportNoteLabel => 'Additional details (optional)';
+
+  @override
+  String get reportLocationCapturing => 'Getting your location...';
+
+  @override
+  String get reportLocationCaptured => 'Location attached';
+
+  @override
+  String get reportLocationUnavailable => 'Location unavailable';
+
+  @override
+  String get reportLocationRetry => 'Retry';
+
+  @override
+  String get reportAddPhoto => 'Add a photo';
+
+  @override
+  String get reportChangePhoto => 'Change photo';
+
+  @override
+  String get reportRemovePhoto => 'Remove photo';
+
+  @override
+  String get reportSubmit => 'Report failure';
+
+  @override
+  String get reportSuccess => 'Issue reported.';
+
+  @override
+  String get reportParcelTitle => 'Report a parcel issue';
+
+  @override
+  String get reportParcelIntro =>
+      'Mark this parcel as failed and describe the issue.';
+
+  @override
+  String get reportParcelSubmit => 'Mark as failed';
+
+  @override
+  String get reportParcelAction => 'Report an issue';
 
   @override
   String get signatureTitle => 'Add signature';

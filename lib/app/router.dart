@@ -8,6 +8,7 @@ import 'package:lanely/features/auth/presentation/auth_controller.dart';
 import 'package:lanely/features/auth/presentation/screens/login_screen.dart';
 import 'package:lanely/features/delivery/domain/delivery_phase.dart';
 import 'package:lanely/features/delivery/presentation/screens/delivery_flow_screen.dart';
+import 'package:lanely/features/delivery/presentation/screens/report_anomaly_screen.dart';
 import 'package:lanely/features/settings/presentation/screens/language_screen.dart';
 import 'package:lanely/features/settings/presentation/screens/settings_screen.dart';
 import 'package:lanely/features/home/presentation/screens/home_screen.dart';
@@ -123,6 +124,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           waybillId: state.pathParameters['id']!,
           phase: DeliveryPhase.fromWire(state.pathParameters['phase']!),
         ),
+      ),
+      GoRoute(
+        path: '/waybills/:id/report',
+        builder: (context, state) =>
+            ReportAnomalyScreen(waybillId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/account/password',

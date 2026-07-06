@@ -288,6 +288,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waybillNoGoods => 'Aucune ligne de marchandise.';
 
   @override
+  String goodsItemTitle(int position) {
+    return 'Article $position';
+  }
+
+  @override
+  String get goodsPackaging => 'Conditionnement';
+
+  @override
+  String get goodsPackages => 'Colis';
+
+  @override
+  String get goodsMarks => 'Marques et numéros';
+
+  @override
+  String get goodsWeight => 'Poids';
+
+  @override
+  String get goodsVolume => 'Volume';
+
+  @override
+  String get goodsDimensions => 'Dimensions';
+
+  @override
+  String get goodsDangerous => 'Marchandises dangereuses';
+
+  @override
+  String get goodsUnNumber => 'Numéro ONU';
+
+  @override
   String get waybillSignatures => 'Signatures';
 
   @override
@@ -328,6 +357,83 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statusUpdated => 'Statut mis à jour.';
+
+  @override
+  String get reportFailedDelivery => 'Livraison échouée';
+
+  @override
+  String get reportTitle => 'Signaler une anomalie';
+
+  @override
+  String get reportWaybillIntro =>
+      'Marquez cette livraison comme échouée et décrivez l\'anomalie.';
+
+  @override
+  String get reportQuickReasons => 'Motifs rapides';
+
+  @override
+  String get reportReasonRecipientAbsent => 'Destinataire absent';
+
+  @override
+  String get reportReasonWrongAddress => 'Adresse erronée';
+
+  @override
+  String get reportReasonRefused => 'Colis refusé';
+
+  @override
+  String get reportReasonDamaged => 'Colis endommagé';
+
+  @override
+  String get reportReasonNoAccess => 'Accès impossible';
+
+  @override
+  String get reportReasonOther => 'Autre';
+
+  @override
+  String get reportReasonLabel => 'Motif';
+
+  @override
+  String get reportNoteLabel => 'Détails additionnels (facultatif)';
+
+  @override
+  String get reportLocationCapturing => 'Récupération de votre position...';
+
+  @override
+  String get reportLocationCaptured => 'Position jointe';
+
+  @override
+  String get reportLocationUnavailable => 'Position indisponible';
+
+  @override
+  String get reportLocationRetry => 'Réessayer';
+
+  @override
+  String get reportAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get reportChangePhoto => 'Changer la photo';
+
+  @override
+  String get reportRemovePhoto => 'Retirer la photo';
+
+  @override
+  String get reportSubmit => 'Signaler l\'échec';
+
+  @override
+  String get reportSuccess => 'Anomalie signalée.';
+
+  @override
+  String get reportParcelTitle => 'Signaler un colis';
+
+  @override
+  String get reportParcelIntro =>
+      'Marquez ce colis comme échoué et décrivez l\'anomalie.';
+
+  @override
+  String get reportParcelSubmit => 'Marquer en échec';
+
+  @override
+  String get reportParcelAction => 'Signaler une anomalie';
 
   @override
   String get signatureTitle => 'Ajouter une signature';
